@@ -7,6 +7,12 @@ import formatDate from '@/lib/utils/formatDate'
 import YouTubePlayer from '../components/YoutubePlayer'
 import NewsletterForm from '@/components/NewsletterForm'
 import Image from 'next/image'
+import { useEffect, useState } from 'react'
+
+const HERO_IMAGES = [
+  { src: '/static/images/working-ben.png' },
+  { src: '/static/images/mentoring-ben.png' },
+]
 
 const MAX_DISPLAY = 4
 
@@ -17,6 +23,12 @@ export async function getStaticProps() {
 }
 
 export default function Home({ posts }) {
+  // Static export: render the first image on the server, then pick randomly on the client to avoid a hydration mismatch
+  const [hero, setHero] = useState(HERO_IMAGES[0])
+  useEffect(() => {
+    setHero(HERO_IMAGES[Math.floor(Math.random() * HERO_IMAGES.length)])
+  }, [])
+
   function sendMessageToFlutter() {
     alert('hi')
     // Check if the 'Toaster' JavaScript channel exists
@@ -41,13 +53,16 @@ export default function Home({ posts }) {
       `}</style>
       <PageSEO title={siteMetadata.title} description={siteMetadata.description} />
 
-      <Image
-        onClick={sendMessageToFlutter}
-        src="/static/images/working-ben.png"
-        alt="Picture of the author"
-        width={4032}
-        height={3024}
-      />
+      <div className="relative aspect-[3/2] w-full">
+        <Image
+          onClick={sendMessageToFlutter}
+          src={hero.src}
+          alt="Picture of the author"
+          layout="fill"
+          objectFit="cover"
+          priority
+        />
+      </div>
 
       {/* <h1 className="intro">Hello, my name is Ben Kim.</h1>
       <h1 className="intro">I'm a software developer</h1> */}
